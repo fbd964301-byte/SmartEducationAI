@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Education - MCQ</title>
+<style>
+body{margin:0;background:#10172e;color:white;font-family:Arial,sans-serif;padding:18px}
+h2{color:#a78bfa} .card{background:#202b4b;padding:16px;border-radius:14px;margin:14px 0}
+input,select,button{box-sizing:border-box;width:100%;padding:13px;margin:7px 0;border:0;border-radius:9px;font-size:16px}
+input,select{background:#303c60;color:white}button{background:#805cf5;color:white;font-weight:bold}
+.option{background:#303c60;padding:12px;margin:8px 0;border-radius:9px}
+small{color:#bdc8e6}
+</style>
+</head>
+<body>
+<h2>📚 Smart Education — MCQ পরীক্ষা</h2>
+<div class="card">
+<h3>প্রশ্নের বিভাগ</h3>
+<select id="subject"><option>সাধারণ জ্ঞান</option><option>বাংলা</option><option>ইংরেজি</option><option>গণিত</option><option>বিজ্ঞান</option><option>আইসিটি</option></select>
+<button onclick="startQuiz()">পরীক্ষা শুরু করো</button>
+<p id="count"></p>
+</div>
+<div class="card" id="quiz" style="display:none">
+<h3 id="question"></h3><div id="options"></div>
+<p id="feedback"></p><button onclick="nextQuestion()">পরবর্তী প্রশ্ন</button>
+</div>
+<div class="card">
+<h3>➕ নতুন MCQ যোগ করো</h3>
+<input id="q" placeholder="প্রশ্ন লিখো">
+<input id="a" placeholder="অপশন ১">
+<input id="b" placeholder="অপশন ২">
+<input id="c" placeholder="অপশন ৩">
+<input id="d" placeholder="অপশন ৪">
+<select id="correct"><option value="0">সঠিক উত্তর: অপশন ১</option><option value="1">অপশন ২</option><option value="2">অপশন ৩</option><option value="3">অপশন ৪</option></select>
+<button onclick="addQuestion()">প্রশ্ন সংরক্ষণ করো</button>
+<small>প্রশ্নগুলো এই ফোনের ব্রাউজারে সংরক্ষিত থাকবে। ১০০০+ প্রশ্ন যোগ করা যাবে।</small>
+</div>
+<script>
+const initial=[
+["বাংলাদেশের রাজধানী কোনটি?",["ঢাকা","চট্টগ্রাম","খুলনা","রাজশাহী"],0,"সাধারণ জ্ঞান"],
+["বাংলাদেশের জাতীয় ফুল কী?",["গোলাপ","শাপলা","জবা","বেলি"],1,"সাধারণ জ্ঞান"],
+["বাংলাদেশের মুদ্রার নাম কী?",["রুপি","ডলার","টাকা","দিনার"],2,"সাধারণ জ্ঞান"],
+["২ + ৩ = কত?",["৪","৫","৬","৭"],1,"গণিত"],
+["৫ × ৬ = কত?",["১১","২৫","৩০","৩৫"],2,"গণিত"],
+["১০০ এর অর্ধেক কত?",["২৫","৪০","৫০","৬০"],2,"গণিত"],
+["পানির রাসায়নিক সংকেত কী?",["CO2","H2O","O2","NaCl"],1,"বিজ্ঞান"],
+["উদ্ভিদ খাদ্য তৈরি করে কোন প্রক্রিয়ায়?",["শ্বসন","সালোকসংশ্লেষণ","বাষ্পীভবন","পরিপাক"],1,"বিজ্ঞান"],
+["মানুষের শ্বাস নিতে কোন গ্যাস লাগে?",["নাইট্রোজেন","কার্বন ডাই-অক্সাইড","অক্সিজেন","হাইড্রোজেন"],2,"বিজ্ঞান"],
+["বাংলা বর্ণমালায় স্বরবর্ণ কয়টি?",["৭","৯","১১","১২"],2,"বাংলা"],
+["'আম' কোন পদ?",["বিশেষ্য","ক্রিয়া","সর্বনাম","অব্যয়"],0,"বাংলা"],
+["English of 'বই' কী?",["Pen","Book","Table","Chair"],1,"ইংরেজি"],
+["Plural of 'Child' কী?",["Childs","Childes","Children","Childrens"],2,"ইংরেজি"],
+["কম্পিউটারের মস্তিষ্ক বলা হয় কাকে?",["মনিটর","CPU","মাউস","কিবোর্ড"],1,"আইসিটি"],
+["WWW-এর পূর্ণরূপ কী?",["World Wide Web","World Web Window","Wide World Work","Web World Wide"],0,"আইসিটি"]
+];
+
+const extraQuestions = [["বাংলাদেশের রাজধানী কোনটি?",["ঢাকা","চট্টগ্রাম","খুলনা","রাজশাহী"],0,"সাধারণ জ্ঞান"],["বাংলাদেশের জাতীয় ফুল কী?",["গোলাপ","শাপলা","জবা","বেলি"],1,"সাধারণ জ্ঞান"],["বাংলাদেশের জাতীয় ফল কী?",["আম","কাঁঠাল","লিচু","কলা"],1,"সাধারণ জ্ঞান"],["বাংলাদেশের স্বাধীনতা দিবস কবে?",["২১ ফেব্রুয়ারি","২৬ মার্চ","১৬ ডিসেম্বর","১৪ এপ্রিল"],1,"সাধারণ জ্ঞান"],["বাংলাদেশের জাতীয় পশু কোনটি?",["হাতি","বাঘ","হরিণ","সিংহ"],1,"সাধারণ জ্ঞান"],["১২+৮ কত?",["১৮","২০","২২","২৪"],1,"গণিত"],["৯×৭ কত?",["৫৬","৬৩","৭২","৬৯"],1,"গণিত"],["১০০-এর ২৫% কত?",["১০","২০","২৫","৫০"],2,"গণিত"],["১৪৪-এর বর্গমূল কত?",["১০","১১","১২","১৪"],2,"গণিত"],["৫×৬ কত?",["২৫","৩০","৩৫","৪০"],1,"গণিত"],["পানির সংকেত কী?",["CO2","H2O","O2","NaCl"],1,"বিজ্ঞান"],["সূর্য কী?",["গ্রহ","নক্ষত্র","উপগ্রহ","ধূমকেতু"],1,"বিজ্ঞান"],["রক্ত পাম্প করে কোন অঙ্গ?",["ফুসফুস","হৃদপিণ্ড","মস্তিষ্ক","কিডনি"],1,"বিজ্ঞান"],["উদ্ভিদ খাদ্য তৈরি করে কীভাবে?",["শ্বসন","সালোকসংশ্লেষণ","পরিপাক","বাষ্পীভবন"],1,"বিজ্ঞান"],["শ্বাস নিতে কোন গ্যাস লাগে?",["অক্সিজেন","নাইট্রোজেন","হিলিয়াম","হাইড্রোজেন"],0,"বিজ্ঞান"],["বাংলা স্বরবর্ণ কয়টি?",["৯","১০","১১","১২"],2,"বাংলা"],["'পাখি' কোন পদ?",["বিশেষ্য","বিশেষণ","ক্রিয়া","অব্যয়"],0,"বাংলা"],["সুখের বিপরীত শব্দ কী?",["আনন্দ","দুঃখ","হাসি","শান্তি"],1,"বাংলা"],["সূর্যের সমার্থক শব্দ কী?",["চন্দ্র","রবি","তারা","আকাশ"],1,"বাংলা"],["বাংলাদেশের রাষ্ট্রভাষা কী?",["ইংরেজি","হিন্দি","বাংলা","আরবি"],2,"বাংলা"],["Plural of Child কী?",["Childs","Childes","Children","Childrens"],2,"ইংরেজি"],["Opposite of Hot কী?",["Warm","Cold","Heat","Fire"],1,"ইংরেজি"],["বই-এর ইংরেজি কী?",["Pen","Book","Table","Chair"],1,"ইংরেজি"],["Which is a vowel?",["B","C","A","D"],2,"ইংরেজি"],["Past tense of Go কী?",["Goed","Gone","Went","Going"],2,"ইংরেজি"],["কম্পিউটারের মস্তিষ্ক কোনটি?",["মনিটর","CPU","মাউস","কিবোর্ড"],1,"আইসিটি"],["WWW-এর পূর্ণরূপ কী?",["World Wide Web","World Web Work","Wide World Window","Web Wide World"],0,"আইসিটি"],["কোনটি ইনপুট ডিভাইস?",["মনিটর","প্রিন্টার","কিবোর্ড","স্পিকার"],2,"আইসিটি"],["HTML কী কাজে লাগে?",["ছবি আঁকতে","ওয়েব পেজ তৈরি","গান শুনতে","ভিডিও ধারণ"],1,"আইসিটি"],["ইন্টারনেটের জন্য কী দরকার?",["নেটওয়ার্ক সংযোগ","প্রিন্টার","স্পিকার","স্ক্যানার"],0,"আইসিটি"]];
+let bank=JSON.parse(localStorage.getItem("se_mcq")||"null")||initial.map(x=>({q:x[0],o:x[1],c:x[2],s:x[3]}));
+const existing = new Set(bank.map(x=>x.q));
+extraQuestions.forEach(x=>{if(!existing.has(x[0])) bank.push({q:x[0],o:x[1],c:x[2],s:x[3]});});
+localStorage.setItem("se_mcq",JSON.stringify(bank));
+
+function save(){localStorage.setItem("se_mcq",JSON.stringify(bank));document.getElementById("count").innerText="মোট প্রশ্ন: "+bank.length+" টি";}
+save();
+let list=[],pos=0,score=0,answered=false;
+function startQuiz(){let s=document.getElementById("subject").value;list=bank.filter(x=>x.s===s);if(!list.length){alert("এই বিষয়ে এখনো প্রশ্ন নেই। নতুন প্রশ্ন যোগ করো।");return;}list.sort(()=>Math.random()-.5);pos=0;score=0;document.getElementById("quiz").style.display="block";show();}
+function show(){answered=false;let x=list[pos];document.getElementById("question").innerText=(pos+1)+". "+x.q;document.getElementById("feedback").innerText="";let box=document.getElementById("options");box.innerHTML="";x.o.forEach((v,i)=>{let b=document.createElement("button");b.className="option";b.innerText=v;b.onclick=()=>answer(i);box.appendChild(b);});}
+function answer(i){if(answered)return;answered=true;let x=list[pos];if(i===x.c){score++;document.getElementById("feedback").innerText="✅ সঠিক উত্তর!";}else{document.getElementById("feedback").innerText="❌ সঠিক উত্তর: "+x.o[x.c];}}
+function nextQuestion(){if(!answered){alert("আগে একটি উত্তর নির্বাচন করো।");return;}pos++;if(pos>=list.length){document.getElementById("question").innerText="পরীক্ষা শেষ!";document.getElementById("options").innerHTML="";document.getElementById("feedback").innerText="তোমার নম্বর: "+score+"/"+list.length;return;}show();}
+function addQuestion(){let q=document.getElementById("q").value.trim(),o=["a","b","c","d"].map(id=>document.getElementById(id).value.trim()),s=document.getElementById("subject").value,c=+document.getElementById("correct").value;if(!q||o.some(x=>!x)){alert("সব ঘর পূরণ করো");return;}bank.push({q,o,c,s});save();["q","a","b","c","d"].forEach(id=>document.getElementById(id).value="");alert("প্রশ্ন সংরক্ষণ হয়েছে!");}
+</script>
+</body>
+</html>

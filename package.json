@@ -1,0 +1,12 @@
+{
+  "name": "smart-education-ai",
+  "version": "1.0.0",
+  "description": "Smart Education AI Learning App",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10"
+  }
+}

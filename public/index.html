@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10152d">
+<title>Smart Education AI</title>
+<style>
+:root {
+ --bg:#10152d;
+ --card:#1d2545;
+ --text:#ffffff;
+ --muted:#aeb9d6;
+ --accent:#8065ff;
+}
+body.light {
+ --bg:#f3f5ff;
+ --card:#ffffff;
+ --text:#17203b;
+ --muted:#68728c;
+ --accent:#6748e8;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:system-ui,sans-serif;
+ transition:.2s;
+}
+header{
+ padding:22px 18px;
+ background:linear-gradient(120deg,#5339ce,#1686cf);
+ border-radius:0 0 25px 25px;
+}
+header h2{margin:0;font-size:23px}
+header p{margin:7px 0 0}
+.container{padding:18px;padding-bottom:90px}
+h3{margin-top:25px}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:12px;
+}
+.card{
+ background:var(--card);
+ border-radius:17px;
+ padding:17px 12px;
+ min-height:110px;
+ cursor:pointer;
+ border:1px solid #77777722;
+}
+.card b{display:block;margin-top:10px}
+.card span{font-size:28px}
+button{
+ border:0;
+ border-radius:12px;
+ padding:12px 15px;
+ background:var(--accent);
+ color:white;
+ font-size:15px;
+ cursor:pointer;
+}
+input,textarea,select{
+ width:100%;
+ padding:13px;
+ margin:8px 0;
+ border-radius:11px;
+ border:1px solid #77777755;
+ background:var(--card);
+ color:var(--text);
+ font-size:15px;
+}
+.section{display:none}
+.section.active{display:block}
+.nav{
+ position:fixed;
+ bottom:0;
+ left:0;
+ right:0;
+ background:var(--card);
+ display:flex;
+ justify-content:space-around;
+ padding:12px 3px;
+}
+.nav button{
+ background:transparent;
+ color:var(--text);
+ font-size:12px;
+ padding:8px;
+}
+.result{
+ background:var(--card);
+ border-radius:12px;
+ padding:14px;
+ margin-top:12px;
+ white-space:pre-wrap;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h2>🎓 Smart Education AI</h2>
+<p>শিখুন, জানুন, এগিয়ে যান 🚀</p>
+</header>
+
+<div class="container">
+
+<section id="home" class="section active">
+<h3>স্বাগতম শিক্ষার্থী! 👋</h3>
+<p>আজ কী শিখতে চাও?</p>
+<div class="grid">
+<div class="card" onclick="show('ai')">
+<span>🤖</span><b>AI শিক্ষক</b>
+</div>
+<div class="card" onclick="show('quiz')">
+<span>📝</span><b>কুইজ পরীক্ষা</b>
+</div>
+<div class="card" onclick="show('library')">
+<span>📚</span><b>ডিজিটাল লাইব্রেরি</b>
+</div>
+<div class="card" onclick="show('video')">
+<span>🎬</span><b>ভিডিও ক্লাস</b>
+</div>
+<div class="card" onclick="show('profile')">
+<span>👤</span><b>আমার প্রোফাইল</b>
+</div>
+<div class="card" onclick="toggleTheme()">
+<span>🌙</span><b>থিম পরিবর্তন</b>
+</div>
+</div>
+</section>
+
+<section id="ai" class="section">
+<h3>🤖 AI শিক্ষক</h3>
+<p>তোমার প্রশ্ন লিখে পাঠাও।</p>
+<select id="subject">
+<option>সাধারণ জ্ঞান</option>
+<option>গণিত</option>
+<option>বিজ্ঞান</option>
+<option>ইংরেজি</option>
+<option>বাংলা</option>
+<option>ICT</option>
+</select>
+<textarea id="question" rows="4"
+placeholder="তোমার প্রশ্ন এখানে লেখো..."></textarea>
+<button onclick="askAI()">প্রশ্ন পাঠাও</button>
+<div class="card" style="margin:15px 0">
+  <h3>📸 ছবি দিয়ে প্রশ্ন সমাধান</h3>
+  <input type="file" id="questionImage" accept="image/jpeg,image/png,image/webp">
+  <textarea id="imageQuestion" rows="2" placeholder="ছবি সম্পর্কে অতিরিক্ত কিছু জানতে চাইলে লেখো (ঐচ্ছিক)"></textarea>
+  <button onclick="solveImage()">ছবি থেকে উত্তর বের করো</button>
+  <div id="imageAnswer" class="result">এখানে ছবির সমাধান দেখা যাবে।</div>
+</div>
+
+<div id="answer" class="result">এখানে উত্তর দেখা যাবে।</div>
+<p style="color:var(--muted)">
+AI উত্তর পেতে পরবর্তী ধাপে Gemini API সংযোগ করতে হবে।
+</p>
+</section>
+
+<section id="quiz" class="section">
+<h3>📝 সাধারণ জ্ঞান কুইজ</h3>
+<p id="qtext"></p>
+<div id="options"></div>
+<div id="score" class="result"></div>
+<button onclick="nextQuestion()">পরবর্তী প্রশ্ন</button>
+</section>
+
+<section id="library" class="section">
+<h3>📚 ডিজিটাল লাইব্রেরি</h3>
+<div class="card">📘 বাংলা বই ও নোট</div>
+<div class="card">📗 ইংরেজি বই ও নোট</div>
+<div class="card">📙 গণিত বই ও নোট</div>
+<div class="card">📕 বিজ্ঞান বই ও নোট</div>
+<p>এখানে পরবর্তী ধাপে PDF বই যুক্ত করা যাবে।</p>
+</section>
+
+<section id="video" class="section">
+<h3>🎬 ভিডিও ক্লাস</h3>
+<p>এখানে বিষয়ভিত্তিক শিক্ষামূলক ভিডিও যুক্ত করা যাবে।</p>
+</section>
+
+<section id="profile" class="section">
+<h3>👤 আমার প্রোফাইল</h3>
+<input id="studentName" placeholder="তোমার নাম">
+<select id="className">
+<option>ক্লাস ১-৫</option>
+<option>ক্লাস ৬-১০</option>
+<option>ক্লাস ১১-১২</option>
+<option>কলেজ</option>
+<option>বিশ্ববিদ্যালয়</option>
+</select>
+<button onclick="saveProfile()">প্রোফাইল সংরক্ষণ</button>
+<div id="profileResult" class="result"></div>
+</section>
+
+</div>
+
+<nav class="nav">
+<button onclick="show('home')">🏠<br>হোম</button>
+<button onclick="show('ai')">🤖<br>AI</button>
+<button onclick="show('quiz')">📝<br>কুইজ</button>
+<button onclick="show('library')">📚<br>বই</button>
+<button onclick="show('profile')">👤<br>প্রোফাইল</button>
+</nav>
+
+<script>
+function show(id){
+ document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+}
+function toggleTheme(){
+ document.body.classList.toggle('light');
+ localStorage.setItem('theme',
+ document.body.classList.contains('light')?'light':'dark');
+}
+if(localStorage.getItem('theme')==='light'){
+ document.body.classList.add('light');
+}
+async function askAI(){
+ let q=document.getElementById('question').value.trim();
+ let s=document.getElementById('subject').value;
+ let box=document.getElementById('answer');
+
+ if(!q){
+   alert('প্রথমে প্রশ্ন লেখো');
+   return;
+ }
+
+ box.innerText='Gemini AI উত্তর তৈরি করছে...';
+
+ try {
+   const r=await fetch('/api/ask',{
+     method:'POST',
+     headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({question:q,subject:s})
+   });
+
+   const data=await r.json();
+   if(!r.ok) throw new Error(data.error || 'API সমস্যা');
+
+   box.innerText=data.answer;
+ } catch(e) {
+   box.innerText='সমস্যা: '+e.message;
+ }
+}
+
+async function solveImage(){
+ const file=document.getElementById('questionImage').files[0];
+ const box=document.getElementById('imageAnswer');
+
+ if(!file){
+   alert('প্রথমে একটি প্রশ্নের ছবি নির্বাচন করো।');
+   return;
+ }
+
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)){
+   alert('JPG, PNG অথবা WEBP ছবি নির্বাচন করো।');
+   return;
+ }
+
+ box.innerText='🤖 Gemini ছবিটি বিশ্লেষণ করছে...';
+
+ try{
+   const imageData=await new Promise((resolve,reject)=>{
+     const reader=new FileReader();
+     reader.onload=()=>resolve(reader.result);
+     reader.onerror=()=>reject(new Error('ছবি পড়া যায়নি।'));
+     reader.readAsDataURL(file);
+   });
+
+   const img=new Image();
+   img.src=imageData;
+   await new Promise((resolve,reject)=>{
+     img.onload=resolve;
+     img.onerror=reject;
+   });
+
+   const canvas=document.createElement('canvas');
+   const scale=Math.min(1,1200/Math.max(img.width,img.height));
+   canvas.width=Math.round(img.width*scale);
+   canvas.height=Math.round(img.height*scale);
+   canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+
+   const compressed=canvas.toDataURL('image/jpeg',0.8);
+   const base64=compressed.split(',')[1];
+
+   const response=await fetch('/api/image',{
+     method:'POST',
+     headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({
+       image:base64,
+       mimeType:'image/jpeg',
+       question:document.getElementById('imageQuestion').value
+     })
+   });
+
+   const data=await response.json();
+   if(!response.ok) throw new Error(data.error || 'API সমস্যা হয়েছে।');
+
+   box.innerText=data.answer;
+ }catch(e){
+   box.innerText='সমস্যা: '+e.message;
+ }
+}
+\nconst questions=[
+ {q:'বাংলাদেশের রাজধানী কোনটি?',o:['ঢাকা','চট্টগ্রাম','খুলনা'],a:0},
+ {q:'পানির রাসায়নিক সংকেত কী?',o:['CO2','H2O','O2'],a:1},
+ {q:'বাংলা ভাষার আন্তর্জাতিক মাতৃভাষা দিবস কবে?',o:['২১ ফেব্রুয়ারি','২৬ মার্চ','১৬ ডিসেম্বর'],a:0},
+ {q:'সূর্য কোন দিকে ওঠে?',o:['পশ্চিম','উত্তর','পূর্ব'],a:2},
+ {q:'কম্পিউটারের মস্তিষ্ক বলা হয় কাকে?',o:['CPU','Mouse','Keyboard'],a:0}
+];
+let qi=0,points=0,answered=false;
+function renderQuiz(){
+ let q=questions[qi];
+ document.getElementById('qtext').innerText=(qi+1)+'. '+q.q;
+ document.getElementById('options').innerHTML='';
+ q.o.forEach((v,i)=>{
+ let b=document.createElement('button');
+ b.style.display='block';
+ b.style.width='100%';
+ b.style.margin='8px 0';
+ b.innerText=v;
+ b.onclick=()=>checkAnswer(i);
+ document.getElementById('options').appendChild(b);
+ });
+ document.getElementById('score').innerText='পয়েন্ট: '+points;
+ answered=false;
+}
+function checkAnswer(i){
+ if(answered)return;
+ answered=true;
+ if(i===questions[qi].a){
+ points++;
+ document.getElementById('score').innerText='সঠিক উত্তর! 🎉 পয়েন্ট: '+points;
+ }else{
+ document.getElementById('score').innerText='ভুল উত্তর। সঠিক উত্তর: '+questions[qi].o[questions[qi].a];
+ }
+}
+function nextQuestion(){
+ qi=(qi+1)%questions.length;
+ renderQuiz();
+}
+function saveProfile(){
+ let n=document.getElementById('studentName').value;
+ let c=document.getElementById('className').value;
+ if(!n){alert('নাম লেখো');return;}
+ localStorage.setItem('studentName',n);
+ localStorage.setItem('className',c);
+ document.getElementById('profileResult').innerText=
+ 'নাম: '+n+'\nশ্রেণি: '+c+'\nপ্রোফাইল সংরক্ষিত হয়েছে!';
+}
+document.getElementById('studentName').value=localStorage.getItem('studentName')||'';
+renderQuiz();
+</script>
+</body>
+</html>

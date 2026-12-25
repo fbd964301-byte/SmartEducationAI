@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Education - Video Class</title>
+<style>
+body{margin:0;background:#10172e;color:white;font-family:Arial;padding:18px}
+.card{background:#202b4b;padding:16px;border-radius:14px;margin:14px 0}
+input,select,button{box-sizing:border-box;width:100%;padding:13px;margin:7px 0;border:0;border-radius:9px;font-size:16px}
+input,select{background:#303c60;color:white}button{background:#805cf5;color:white}
+iframe{width:100%;height:220px;border:0;border-radius:12px}
+</style>
+</head>
+<body>
+<h2>🎬 Smart Education — ভিডিও ক্লাস</h2>
+<div class="card">
+<h3>নতুন ভিডিও ক্লাস যোগ করো</h3>
+<input id="title" placeholder="ক্লাসের নাম">
+<select id="className"><option>সকল শ্রেণি</option><option>১ম শ্রেণি</option><option>২য় শ্রেণি</option><option>৩য় শ্রেণি</option><option>৪র্থ শ্রেণি</option><option>৫ম শ্রেণি</option><option>৬ষ্ঠ শ্রেণি</option><option>৭ম শ্রেণি</option><option>৮ম শ্রেণি</option><option>৯ম শ্রেণি</option><option>১০ম শ্রেণি</option><option>একাদশ-দ্বাদশ</option><option>বিশ্ববিদ্যালয়</option></select>
+<input id="url" placeholder="YouTube ভিডিও লিংক">
+<button onclick="addVideo()">ভিডিও সংরক্ষণ করো</button>
+</div>
+<div id="videos"></div>
+<script>
+let videos=JSON.parse(localStorage.getItem("se_videos")||"[]");
+
+const starterVideos = [
+{title:"10 Minute School — সকল ক্লাস",url:"https://www.youtube.com/@10msclass6-10",cls:"সকল শ্রেণি"},
+{title:"7 Minute Classroom — শিক্ষামূলক ক্লাস",url:"https://www.youtube.com/@7MinuteClassroomBD",cls:"সকল শ্রেণি"},
+{title:"GoGEE8 Schoolbari — অনলাইন ক্লাস",url:"https://www.youtube.com/channel/UCkTxwyne-G4GAXR4uLcKghg",cls:"৪র্থ–১২শ শ্রেণি"},
+{title:"NNP Academy — শিক্ষামূলক ক্লাস",url:"https://www.youtube.com/channel/UCN2ekUqrZYmmK39bW4d0dyg",cls:"৬ষ্ঠ–১০ম শ্রেণি"}
+];
+
+starterVideos.forEach(v=>{
+ if(!videos.some(x=>x.url===v.url)) videos.push(v);
+});
+localStorage.setItem("se_videos",JSON.stringify(videos));
+function embed(u){try{let x=new URL(u),id=x.hostname.includes("youtu.be")?x.pathname.slice(1):x.searchParams.get("v");if(x.pathname.includes("/embed/"))id=x.pathname.split("/embed/")[1];return id&&/^[\w-]+$/.test(id)?"https://www.youtube.com/embed/"+id:null;}catch(e){return null;}}
+function render(){let box=document.getElementById("videos");box.innerHTML="";videos.forEach(v=>{let div=document.createElement("div");div.className="card";let h=document.createElement("h3");h.innerText=v.title+" — "+v.cls;div.appendChild(h);let src=embed(v.url);if(src){let f=document.createElement("iframe");f.src=src;f.allowFullscreen=true;div.appendChild(f);}else{let a=document.createElement("a");a.href=v.url;a.innerText="ভিডিও দেখো";a.target="_blank";a.style.color="white";div.appendChild(a);}box.appendChild(div);});}
+function addVideo(){let title=document.getElementById("title").value.trim(),url=document.getElementById("url").value.trim(),cls=document.getElementById("className").value;if(!title||!embed(url)){alert("সঠিক YouTube লিংক ও নাম দাও।");return;}videos.push({title,url,cls});localStorage.setItem("se_videos",JSON.stringify(videos));document.getElementById("title").value="";document.getElementById("url").value="";render();alert("ভিডিও যোগ হয়েছে!");}
+render();
+</script>
+</body>
+</html>
